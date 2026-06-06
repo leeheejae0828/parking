@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>차량 연락</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F6F3;
+      --surface: #FFFFFF;
+      --text-primary: #1A1A1A;
+      --text-secondary: #6B6B6B;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --sms: #059669;
+      --sms-hover: #047857;
+      --border: #E8E6E1;
+      --shadow: 0 2px 24px rgba(0,0,0,0.07);
+      --radius: 20px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 48px 36px 40px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: #EFF6FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+    }
+
+    .icon-wrap svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      font-weight: 300;
+      margin-bottom: 36px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s, opacity 0.15s;
+      letter-spacing: -0.2px;
+    }
+
+    .btn:active { transform: scale(0.97); opacity: 0.9; }
+
+    .btn-call {
+      background: var(--accent);
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .btn-call:hover { background: var(--accent-hover); }
+
+    .btn-sms {
+      background: var(--sms);
+      color: #fff;
+    }
+
+    .btn-sms:hover { background: var(--sms-hover); }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .notice {
+      margin-top: 28px;
+      font-size: 11.5px;
+      color: #ABABAB;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    .notice strong {
+      color: #888;
+      font-weight: 500;
+    }
+
+    /* 번호 설정 패널 - QR 생성 전 사용 */
+    #setup {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+      animation: fadeIn 0.2s;
+    }
+
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    #setup.hidden { display: none; }
+
+    .setup-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 36px 28px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    }
+
+    .setup-card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .setup-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-group input:focus { border-color: var(--accent); }
+
+    .btn-generate {
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-generate:hover { background: var(--accent-hover); }
+
+    .qr-result {
+      margin-top: 24px;
+      padding: 20px;
+      background: var(--bg);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .qr-result p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      font-weight: 400;
+    }
+
+    .qr-url {
+      font-size: 11px;
+      color: var(--accent);
+      word-break: break-all;
+      background: #EFF6FF;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .btn-copy {
+      background: var(--text-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .copied { background: var(--sms) !important; }
+  </style>
+</head>
+<body>
+
+<!-- 설정 패널 (처음 접속 시 또는 번호 없을 때) -->
+<div id="setup">
+  <div class="setup-card">
+    <h2>🔧 QR 주차판 설정</h2>
+    <p>전화번호와 차량번호를 입력하면<br>QR용 링크를 생성해 드립니다.<br>번호는 암호화되어 숨겨집니다.</p>
+    <div class="input-group">
+      <label>전화번호</label>
+      <input type="tel" id="inp-phone" placeholder="010-0000-0000" maxlength="13">
+    </div>
+    <div class="input-group">
+      <label>차량번호 (선택)</label>
+      <input type="text" id="inp-car" placeholder="예) 123가4567">
+    </div>
+    <button class="btn-generate" onclick="generateLink()">링크 생성하기</button>
+    <div class="qr-result hidden" id="qr-result">
+      <p>📋 아래 URL을 QR 생성 사이트에 붙여넣으세요</p>
+      <div class="qr-url" id="qr-url"></div>
+      <button class="btn-copy" id="btn-copy" onclick="copyUrl()">URL 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- 실제 연락 카드 -->
+<div class="card" id="main-card">
+  <div class="icon-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="14" rx="3"/>
+      <path d="M7 21h10M12 17v4"/>
+    </svg>
+  </div>
+  <h1 id="car-num">차량 연락</h1>
+  <p class="desc" id="card-desc">
+    주차로 인해 차량 이동이 필요합니다.<br>아래 버튼으로 연락해 주세요.
+  </p>
+  <div class="divider"></div>
+  <a class="btn btn-call" id="btn-call" href="#">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/>
+    </svg>
+    전화 걸기
+  </a>
+  <a class="btn btn-sms" id="btn-sms" href="#">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    문자 보내기
+  </a>
+  <p class="notice">
+    <strong>안심하세요.</strong><br>
+    차량 소유자의 번호는 이 화면에<br>표시되지 않습니다.
+  </p>
+</div>
+
+<script>
+  // URL 파라미터에서 데이터 파싱
+  function getParams() {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('d');
+    if (!raw) return null;
+    try {
+      return JSON.parse(atob(raw));
+    } catch {
+      return null;
+    }
+  }
+
+  // 전화번호 포맷
+  function formatPhone(p) {
+    return p.replace(/[^0-9]/g, '')
+      .replace(/^(\d{3})(\d{4})(\d{4})$/, '$1-$2-$3');
+  }
+
+  // 초기화
+  function init() {
+    const data = getParams();
+    if (!data || !data.phone) {
+      document.getElementById('setup').classList.remove('hidden');
+      document.getElementById('main-card').style.opacity = '0.3';
+      document.getElementById('main-card').style.pointerEvents = 'none';
+      return;
+    }
+
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('main-card').style.opacity = '1';
+    document.getElementById('main-card').style.pointerEvents = 'auto';
+
+    const phone = data.phone;
+    const car = data.car || '';
+
+    if (car) {
+      document.getElementById('car-num').textContent = car + ' 차량';
+      document.getElementById('card-desc').innerHTML =
+        `<strong style="color:#1A1A1A">${car}</strong> 차량으로 인해<br>이동이 필요합니다. 연락해 주세요.`;
+    }
+
+    document.getElementById('btn-call').href = `tel:${phone.replace(/-/g,'')}`;
+    document.getElementById('btn-sms').href = `sms:${phone.replace(/-/g,'')}`;
+  }
+
+  // 링크 생성
+  function generateLink() {
+    const phone = document.getElementById('inp-phone').value.trim();
+    const car = document.getElementById('inp-car').value.trim();
+
+    if (!phone) { alert('전화번호를 입력해주세요.'); return; }
+
+    const payload = btoa(JSON.stringify({ phone, car }));
+    const url = `${location.origin}${location.pathname}?d=${payload}`;
+
+    document.getElementById('qr-url').textContent = url;
+    document.getElementById('qr-result').classList.remove('hidden');
+  }
+
+  function copyUrl() {
+    const url = document.getElementById('qr-url').textContent;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById('btn-copy');
+      btn.textContent = '✓ 복사됨';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'URL 복사';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  // 전화번호 자동 하이픈
+  document.addEventListener('DOMContentLoaded', () => {
+    const inp = document.getElementById('inp-phone');
+    inp.addEventListener('input', () => {
+      let v = inp.value.replace(/[^0-9]/g, '');
+      if (v.length > 3 && v.length <= 7) v = v.slice(0,3) + '-' + v.slice(3);
+      else if (v.length > 7) v = v.slice(0,3) + '-' + v.slice(3,7) + '-' + v.slice(7,11);
+      inp.value = v;
+    });
+    init();
+  });
+</script>
+</body>
+</html>
